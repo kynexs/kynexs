@@ -141,7 +141,7 @@ export function detectSlipType(bytes: Uint8Array): SlipType | null {
 export function validateReferral(raw: unknown): FormErrors {
   const input = obj(raw);
   const errors: FormErrors = {};
-  const referral = str(input.referralCode);
+  const referral = normalizeReferralCode(input.referralCode);
   if (referral && referral.length > 32) {
     errors.referralCode = "Referral code is too long.";
   }
@@ -212,6 +212,7 @@ export function validateIndividualRegistration(
   const input = obj(raw);
   const errors: FormErrors = {
     ...validateIndividualPlayer(input.player),
+    ...validateReferral(input),
   };
   if (input.agreementsAccepted !== true)
     errors.agreementsAccepted = "You must accept all tournament rules.";
@@ -236,7 +237,7 @@ export function validateIndividualRegistration(
       teamName: fullName,
       type: "INDIVIDUAL",
       fee: registrationDetails.individualFee,
-      referralCode: null,
+      referralCode: normalizeReferralCode(input.referralCode),
       igl: { fullName, whatsapp, email, age, area },
       players: [
         {

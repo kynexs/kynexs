@@ -8,7 +8,39 @@ import {
 } from "@/actions/gaming-zones/admin";
 import { assertCan } from "@/services/auth/permissions";
 import { getSession } from "@/services/auth/session";
+import { prisma } from "@/services/prisma";
 import { validateText } from "@/validations/fields";
+import { normalizeReferralCode } from "@/validations/registration";
+
+/** Public check used by onboarding before advancing past the details step. */
+export async function checkReferralCode(
+  raw: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const code = normalizeReferralCode(raw);
+  if (!code) {
+    return {
+      ok: false,
+      error:
+        "Enter a valid gaming zone referral code, or leave the field empty.",
+    };
+  }
+  if (code.length > 32) {
+    return { ok: false, error: "Referral code is too long." };
+  }
+
+  const zone = await prisma.gamingZone.findUnique({
+    where: { referralCode: code },
+    select: { id: true },
+  });
+  if (!zone) {
+    return {
+      ok: false,
+      error:
+        "This referral code is incorrect. Enter a valid gaming zone referral code.",
+    };
+  }
+  return { ok: true };
+}
 
 function parseZoneFields(input: {
   zoneName?: string;

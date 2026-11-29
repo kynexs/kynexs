@@ -44,6 +44,7 @@ export type IndividualInput = {
   player: IndividualDetails;
   agreementsAccepted: boolean;
   receiptKey: string;
+  referralCode?: string;
 };
 
 /** Flat map keyed by path, e.g. "igl.email", "teamName", "players.2.pubgName". */

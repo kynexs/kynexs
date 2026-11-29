@@ -177,7 +177,11 @@ export async function registerSquad(input: RegistrationInput): Promise<void> {
     const zone = await prisma.gamingZone.findUnique({
       where: { referralCode: data.referralCode },
     });
-    if (!zone) throw new Error("Invalid referral code.");
+    if (!zone) {
+      throw new Error(
+        "This referral code is incorrect. Enter a valid gaming zone referral code.",
+      );
+    }
     gamingZoneId = zone.id;
   } else {
     log("3/6 no referral code");
@@ -234,7 +238,23 @@ export async function registerIndividual(
   const parsed = parseReceiptKey(data.receiptKey);
   if (!parsed) throw new Error("Upload your payment slip.");
 
-  log("2/5 sign receipt url");
+  let gamingZoneId: string | null = null;
+  if (data.referralCode) {
+    log("2/5 resolve referral", data.referralCode);
+    const zone = await prisma.gamingZone.findUnique({
+      where: { referralCode: data.referralCode },
+    });
+    if (!zone) {
+      throw new Error(
+        "This referral code is incorrect. Enter a valid gaming zone referral code.",
+      );
+    }
+    gamingZoneId = zone.id;
+  } else {
+    log("2/5 no referral code");
+  }
+
+  log("3/5 sign receipt url");
   const fileUrl = await getSignedUrl(
     s3,
     new GetObjectCommand({ Bucket: storageBucket(), Key: data.receiptKey }),
@@ -242,8 +262,8 @@ export async function registerIndividual(
   );
 
   try {
-    log("3/5 save registration to db");
-    await saveRegistration(data, fileUrl, parsed, null);
+    log("4/5 save registration to db");
+    await saveRegistration(data, fileUrl, parsed, gamingZoneId);
     log("4/5 db save ok", data.registrationId);
   } catch (error) {
     console.error("individual registration failed", error);

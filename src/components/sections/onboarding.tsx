@@ -2,6 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useRef, useState } from "react";
+import { checkReferralCode } from "@/actions/gaming-zones/actions";
 import {
   registerIndividual,
   registerSquad,
@@ -35,9 +36,11 @@ import {
   emptyIgl,
   emptyIndividual,
   emptyPlayer,
+  normalizeReferralCode,
   PLAYER_COUNT,
   validateIgl,
   validateIndividualPlayer,
+  validateReferral,
   validateTeam,
 } from "@/validations/registration";
 
@@ -106,8 +109,10 @@ export default function Onboarding({
   const [step, setStep] = useState(0);
   const [igl, setIgl] = useState<IglDetails>(emptyIgl);
   const [team, setTeam] = useState<TeamDetails>(newTeam);
-  const [individual, setIndividual] = useState<IndividualDetails>(emptyIndividual);
-  // TODO -- Update Referral in Future
+  const [individual, setIndividual] =
+    useState<IndividualDetails>(emptyIndividual);
+  const [referralCode, setReferralCode] = useState("");
+  const [referralServerError, setReferralServerError] = useState("");
   const receipt = useReceiptUpload();
   const [accepted, setAccepted] = useState<boolean[]>(() =>
     rules.map(() => false),
@@ -127,15 +132,20 @@ export default function Onboarding({
         ? "Wait for the upload to finish."
         : (receipt.error ?? "Upload your payment slip.");
 
+  const referralErrors: FormErrors = {
+    ...validateReferral({ referralCode }),
+    ...(referralServerError ? { referralCode: referralServerError } : {}),
+  };
+
   const errorsByStep: Record<number, FormErrors> = isIndividual
     ? {
-        0: validateIndividualPlayer(individual),
+        0: { ...validateIndividualPlayer(individual), ...referralErrors },
         1: slipError ? { slip: slipError } : {},
         2: allAccepted ? {} : { agreements: "Accept every rule to continue." },
         3: {},
       }
     : {
-        0: validateIgl(igl),
+        0: { ...validateIgl(igl), ...referralErrors },
         1: validateTeam(team),
         2: slipError ? { slip: slipError } : {},
         3: allAccepted ? {} : { agreements: "Accept every rule to continue." },
@@ -145,11 +155,18 @@ export default function Onboarding({
   const errors = errorsByStep[step] ?? {};
   const visible: FormErrors = showErrors ? errors : {};
 
+  const onReferralChange = (value: string) => {
+    setReferralCode(value);
+    if (referralServerError) setReferralServerError("");
+  };
+
   const reset = () => {
     setStep(0);
     setIgl(emptyIgl());
     setTeam(newTeam());
     setIndividual(emptyIndividual());
+    setReferralCode("");
+    setReferralServerError("");
     receipt.choose(null);
     setAccepted(rules.map(() => false));
     setShowErrors(false);
@@ -173,12 +190,14 @@ export default function Onboarding({
   const submit = async () => {
     setStatus("loading");
     setServerError("");
+    const referral = normalizeReferralCode(referralCode) ?? undefined;
     try {
       if (isIndividual) {
         await registerIndividual({
           player: individual,
           agreementsAccepted: true,
           receiptKey: receipt.key,
+          referralCode: referral,
         });
       } else {
         await registerSquad({
@@ -186,6 +205,7 @@ export default function Onboarding({
           ...team,
           agreementsAccepted: true,
           receiptKey: receipt.key,
+          referralCode: referral,
         });
       }
       setStatus("idle");
@@ -198,17 +218,42 @@ export default function Onboarding({
     }
   };
 
-  const next = () => {
-    if (Object.keys(errors).length > 0) return setShowErrors(true);
-    if (!isIndividual && step === 0 && !p1Edited.current) {
-      const { fullName, age, whatsapp, area } = igl;
-      setTeam((current) => ({
-        ...current,
-        players: current.players.map((player, i) =>
-          i === 0 ? { ...player, fullName, age, whatsapp, area } : player,
-        ),
-      }));
+  const next = async () => {
+    if (step === 0) {
+      const localGate = {
+        ...(isIndividual
+          ? validateIndividualPlayer(individual)
+          : validateIgl(igl)),
+        ...validateReferral({ referralCode }),
+      };
+      if (Object.keys(localGate).length > 0) return setShowErrors(true);
+
+      const code = normalizeReferralCode(referralCode);
+      if (code) {
+        setStatus("loading");
+        const result = await checkReferralCode(code);
+        setStatus("idle");
+        if (!result.ok) {
+          setReferralServerError(result.error);
+          setShowErrors(true);
+          return;
+        }
+        setReferralServerError("");
+      }
+
+      if (!isIndividual && !p1Edited.current) {
+        const { fullName, age, whatsapp, area } = igl;
+        setTeam((current) => ({
+          ...current,
+          players: current.players.map((player, i) =>
+            i === 0 ? { ...player, fullName, age, whatsapp, area } : player,
+          ),
+        }));
+      }
+    } else if (Object.keys(errors).length > 0) {
+      return setShowErrors(true);
     }
+
     if (step === last - 1) return void submit();
     go(step + 1);
   };
@@ -299,6 +344,8 @@ export default function Onboarding({
                             [field]: value,
                           }))
                         }
+                        referralCode={referralCode}
+                        onReferralChange={onReferralChange}
                       />
                     )}
                     {step === 1 && (
@@ -342,6 +389,8 @@ export default function Onboarding({
                             [field]: value,
                           }))
                         }
+                        referralCode={referralCode}
+                        onReferralChange={onReferralChange}
                       />
                     )}
                     {step === 1 && (

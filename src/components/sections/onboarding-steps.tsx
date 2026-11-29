@@ -118,14 +118,56 @@ function Field({
 
 const grid = "grid gap-4 sm:grid-cols-2";
 
+function ReferralCodeField({
+  value,
+  error,
+  onChange,
+}: {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="sm:col-span-2">
+      <Label
+        htmlFor="referralCode"
+        className="mb-2 text-sm font-medium text-text-secondary"
+      >
+        Referral code{" "}
+        <span className="font-normal text-text-muted">(optional)</span>
+      </Label>
+      <Input
+        id="referralCode"
+        name="referralCode"
+        value={value}
+        placeholder="Gaming zone referral code"
+        maxLength={32}
+        autoComplete="off"
+        aria-invalid={error ? true : undefined}
+        className={fieldClass}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-status-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function IglStep({
   value,
   errors,
   onChange,
+  referralCode,
+  onReferralChange,
 }: {
   value: IglDetails;
   errors: FormErrors;
   onChange: (field: keyof IglDetails, value: string) => void;
+  referralCode: string;
+  onReferralChange: (value: string) => void;
 }) {
   const field = (
     kind: keyof IglDetails,
@@ -149,7 +191,11 @@ export function IglStep({
       {field("age", "off")}
       {field("email", "email", "sm:col-span-2")}
       {field("area", "off", "sm:col-span-2")}
-      {/* TODO -- Update Referral in Future */}
+      <ReferralCodeField
+        value={referralCode}
+        error={errors.referralCode}
+        onChange={onReferralChange}
+      />
     </div>
   );
 }
@@ -158,10 +204,14 @@ export function IndividualStep({
   value,
   errors,
   onChange,
+  referralCode,
+  onReferralChange,
 }: {
   value: IndividualDetails;
   errors: FormErrors;
   onChange: (field: keyof IndividualDetails, value: string) => void;
+  referralCode: string;
+  onReferralChange: (value: string) => void;
 }) {
   const field = (
     kind: keyof IndividualDetails,
@@ -186,6 +236,11 @@ export function IndividualStep({
       {field("email", "email", "sm:col-span-2")}
       {field("pubgName", "off", "sm:col-span-2")}
       {field("area", "off", "sm:col-span-2")}
+      <ReferralCodeField
+        value={referralCode}
+        error={errors.referralCode}
+        onChange={onReferralChange}
+      />
     </div>
   );
 }
