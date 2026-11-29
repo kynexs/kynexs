@@ -7,6 +7,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ReceiptUpload } from "@/hooks/useReceiptUpload";
 import {
   bankDetails,
@@ -16,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import type {
   FormErrors,
+  GameChoice,
   IglDetails,
   IndividualDetails,
   PlayerDetails,
@@ -118,6 +126,50 @@ function Field({
 
 const grid = "grid gap-4 sm:grid-cols-2";
 
+function GameSelectField({
+  value,
+  error,
+  onChange,
+}: {
+  value: GameChoice | "";
+  error?: string;
+  onChange: (value: GameChoice) => void;
+}) {
+  return (
+    <div className="sm:col-span-2">
+      <Label
+        htmlFor="game"
+        className="mb-2 text-sm font-medium text-text-secondary"
+      >
+        Select game
+      </Label>
+      <Select
+        value={value || undefined}
+        onValueChange={(next) => {
+          if (next === "PUBG" || next === "FREE_FIRE") onChange(next);
+        }}
+      >
+        <SelectTrigger
+          id="game"
+          className={cn(fieldClass, "w-full")}
+          aria-invalid={error ? true : undefined}
+        >
+          <SelectValue placeholder="PUBG or Free Fire" />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} sideOffset={6}>
+          <SelectItem value="PUBG">PUBG</SelectItem>
+          <SelectItem value="FREE_FIRE">Free Fire</SelectItem>
+        </SelectContent>
+      </Select>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-status-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ReferralCodeField({
   value,
   error,
@@ -160,12 +212,16 @@ export function IglStep({
   value,
   errors,
   onChange,
+  game,
+  onGameChange,
   referralCode,
   onReferralChange,
 }: {
   value: IglDetails;
   errors: FormErrors;
   onChange: (field: keyof IglDetails, value: string) => void;
+  game: GameChoice | "";
+  onGameChange: (value: GameChoice) => void;
   referralCode: string;
   onReferralChange: (value: string) => void;
 }) {
@@ -191,6 +247,11 @@ export function IglStep({
       {field("age", "off")}
       {field("email", "email", "sm:col-span-2")}
       {field("area", "off", "sm:col-span-2")}
+      <GameSelectField
+        value={game}
+        error={errors.game}
+        onChange={onGameChange}
+      />
       <ReferralCodeField
         value={referralCode}
         error={errors.referralCode}
@@ -204,12 +265,16 @@ export function IndividualStep({
   value,
   errors,
   onChange,
+  game,
+  onGameChange,
   referralCode,
   onReferralChange,
 }: {
   value: IndividualDetails;
   errors: FormErrors;
   onChange: (field: keyof IndividualDetails, value: string) => void;
+  game: GameChoice | "";
+  onGameChange: (value: GameChoice) => void;
   referralCode: string;
   onReferralChange: (value: string) => void;
 }) {
@@ -236,6 +301,11 @@ export function IndividualStep({
       {field("email", "email", "sm:col-span-2")}
       {field("pubgName", "off", "sm:col-span-2")}
       {field("area", "off", "sm:col-span-2")}
+      <GameSelectField
+        value={game}
+        error={errors.game}
+        onChange={onGameChange}
+      />
       <ReferralCodeField
         value={referralCode}
         error={errors.referralCode}

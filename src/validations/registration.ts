@@ -3,6 +3,7 @@ import { registrationDetails } from "@/lib/config";
 import { parseReceiptKey } from "@/lib/receipt";
 import type {
   FormErrors,
+  GameChoice,
   IglDetails,
   IndividualDetails,
   PlayerDetails,
@@ -138,6 +139,16 @@ export function detectSlipType(bytes: Uint8Array): SlipType | null {
   return null;
 }
 
+export function validateGame(raw: unknown): FormErrors {
+  const input = obj(raw);
+  const errors: FormErrors = {};
+  const game = str(input.game);
+  if (game !== "PUBG" && game !== "FREE_FIRE") {
+    errors.game = "Select a game.";
+  }
+  return errors;
+}
+
 export function validateReferral(raw: unknown): FormErrors {
   const input = obj(raw);
   const errors: FormErrors = {};
@@ -160,6 +171,7 @@ export function validateRegistration(
   const errors: FormErrors = {
     ...validateIgl(input.igl),
     ...validateTeam(input),
+    ...validateGame(input),
     ...validateReferral(input),
   };
   if (input.agreementsAccepted !== true)
@@ -169,6 +181,7 @@ export function validateRegistration(
   if (!receipt || Object.keys(errors).length > 0) return { ok: false, errors };
 
   const igl = obj(input.igl);
+  const game = str(input.game) as GameChoice;
   const players = (input.players as unknown[])
     .slice(0, PLAYER_COUNT)
     .map((rawPlayer, i) => {
@@ -192,6 +205,7 @@ export function validateRegistration(
       receiptFileName: receipt.fileName,
       teamName: str(input.teamName),
       type: "SQUAD",
+      game,
       fee: registrationDetails.squadFee,
       referralCode: normalizeReferralCode(input.referralCode),
       igl: {
@@ -212,6 +226,7 @@ export function validateIndividualRegistration(
   const input = obj(raw);
   const errors: FormErrors = {
     ...validateIndividualPlayer(input.player),
+    ...validateGame(input),
     ...validateReferral(input),
   };
   if (input.agreementsAccepted !== true)
@@ -227,6 +242,7 @@ export function validateIndividualRegistration(
   const age = Number(str(player.age));
   const area = str(player.area);
   const pubgName = str(player.pubgName);
+  const game = str(input.game) as GameChoice;
 
   return {
     ok: true,
@@ -236,6 +252,7 @@ export function validateIndividualRegistration(
       receiptFileName: receipt.fileName,
       teamName: fullName,
       type: "INDIVIDUAL",
+      game,
       fee: registrationDetails.individualFee,
       referralCode: normalizeReferralCode(input.referralCode),
       igl: { fullName, whatsapp, email, age, area },

@@ -20,20 +20,31 @@ export default function SignInForm({ nextPath }: { nextPath: string }) {
     const password = String(form.get("password") ?? "");
     setBusy(true);
     const { error } = await authClient.signIn.email({ email, password });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast.error(error.message ?? "Could not sign in");
       return;
     }
+
+    const { data } = await authClient.getSession();
+    const role = data?.user?.role;
+    // Zone owners must not be sent into staff routes via ?next=
+    const safeNext =
+      nextPath.startsWith("/") && !nextPath.startsWith("//")
+        ? nextPath
+        : "/overview";
+    const destination = role === "zone" ? "/zone" : safeNext;
+
     toast.success("Signed in");
-    router.push(nextPath);
+    router.push(destination);
     router.refresh();
+    setBusy(false);
   }
 
   return (
     <div className="space-y-6 rounded-xl border border-border bg-surface-100 p-6">
       <div>
-        <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight uppercase">
           Sign in
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">

@@ -49,6 +49,12 @@ export default function RegistrationDetailSheet({
                   registration.type === "INDIVIDUAL" ? "Individual" : "Squad"
                 }
               />
+              <Row
+                label="Game"
+                value={
+                  registration.game === "FREE_FIRE" ? "Free Fire" : "PUBG"
+                }
+              />
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted-foreground">Registration status</dt>
                 <dd>

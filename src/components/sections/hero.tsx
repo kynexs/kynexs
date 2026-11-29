@@ -75,7 +75,7 @@ export default function Hero() {
               style={enter(360)}
             >
               {/* <span className="h-px w-10 bg-lime" aria-hidden="true" /> */}
-              Karachi is waiting.
+              Registration is Live
             </p>
 
             <p

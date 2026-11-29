@@ -8,6 +8,7 @@ const protectedPrefixes = [
   "/gaming-zones",
   "/contacts",
   "/users",
+  "/zone",
 ];
 
 export function proxy(request: NextRequest) {

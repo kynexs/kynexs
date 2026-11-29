@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  MapPin,
   Swords,
   Users,
 } from "lucide-react";
@@ -25,8 +26,9 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/services/auth-client";
+import type { AppRole } from "@/types/auth";
 
-const navItems = [
+const staffNav = [
   { title: "Overview", href: "/overview", icon: LayoutDashboard },
   { title: "Registration", href: "/registration", icon: ClipboardList },
   { title: "Matches", href: "/total-matches", icon: Swords },
@@ -34,15 +36,27 @@ const navItems = [
   { title: "Zones", href: "/gaming-zones", icon: Gamepad2 },
 ] as const;
 
+const zoneNav = [
+  { title: "My zone", href: "/zone", icon: MapPin },
+] as const;
+
+const roleLabel: Record<AppRole, string> = {
+  admin: "Admin",
+  user: "User",
+  zone: "Zone owner",
+};
+
 export default function AppSidebar({
   userName,
   userRole,
 }: {
   userName: string;
-  userRole: "admin" | "user";
+  userRole: AppRole;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const homeHref = userRole === "zone" ? "/zone" : "/overview";
+  const items = userRole === "zone" ? zoneNav : staffNav;
 
   async function signOut() {
     await authClient.signOut();
@@ -58,7 +72,7 @@ export default function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              render={<Link href="/overview" />}
+              render={<Link href={homeHref} />}
               tooltip="Kynexs"
             >
               <Image
@@ -94,7 +108,7 @@ export default function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const active =
                   pathname === item.href ||
                   pathname.startsWith(`${item.href}/`);
@@ -128,8 +142,8 @@ export default function AppSidebar({
           </button>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
             <p className="truncate text-sm font-medium">{userName}</p>
-            <p className="truncate text-xs text-muted-foreground capitalize">
-              {userRole}
+            <p className="truncate text-xs text-muted-foreground">
+              {roleLabel[userRole]}
             </p>
           </div>
         </div>

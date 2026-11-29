@@ -5,7 +5,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { getSession } from "@/services/auth/session";
+import { getRole, getSession } from "@/services/auth/session";
 
 export const instant = false;
 
@@ -17,12 +17,11 @@ export default async function DashboardLayout({
   const session = await getSession();
   if (!session) redirect("/sign-in");
 
+  const userRole = getRole(session);
+
   return (
     <SidebarProvider>
-      <AppSidebar
-        userName={session.user.name}
-        userRole={session.user.role === "admin" ? "admin" : "user"}
-      />
+      <AppSidebar userName={session.user.name} userRole={userRole} />
       <SidebarInset>
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
           <SidebarTrigger className="-ml-1" />

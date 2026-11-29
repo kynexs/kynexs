@@ -9,7 +9,7 @@ import DashboardPageShell from "@/components/dashboard/page-shell";
 import StatCardsSkeleton from "@/components/dashboard/stat-cards-skeleton";
 import DataTableSkeleton from "@/components/data-table/data-table-skeleton";
 import { can } from "@/services/auth/permissions";
-import { requireSession } from "@/services/auth/session";
+import { requireStaff } from "@/services/auth/session";
 import RegistrationsTable from "./features/registrations-table";
 import RegistrationSummaryCards from "./features/summary-cards";
 
@@ -24,7 +24,7 @@ export default function RegistrationPage() {
       <Suspense
         fallback={
           <StatCardsSkeleton
-            count={4}
+            count={8}
             className="sm:grid-cols-2 xl:grid-cols-4"
           />
         }
@@ -41,13 +41,14 @@ export default function RegistrationPage() {
 
 async function SummarySection() {
   await connection();
+  await requireStaff();
   const stats = await getRegistrationStats();
   return <RegistrationSummaryCards stats={stats} />;
 }
 
 async function TableSection() {
   await connection();
-  const session = await requireSession();
+  const session = await requireStaff();
   const registrations = await listRegistrations();
   return (
     <RegistrationsTable

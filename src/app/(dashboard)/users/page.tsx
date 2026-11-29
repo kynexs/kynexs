@@ -1,6 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { listDashboardUsers } from "@/actions/users/admin";
+import {
+  listDashboardUsers,
+  listZonesForUserForm,
+} from "@/actions/users/admin";
 import DashboardPageHeader from "@/components/dashboard/page-header";
 import DashboardPageShell from "@/components/dashboard/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,7 +16,7 @@ export default function UsersPage() {
       <DashboardPageHeader
         className="space-y-2"
         heading="Users"
-        description="Create dashboard accounts and assign admin or user roles."
+        description="Create dashboard accounts, assign admin or staff roles, or create zone-owner credentials tied to a gaming zone."
       />
 
       <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
@@ -26,6 +29,9 @@ export default function UsersPage() {
 async function UsersSection() {
   await connection();
   await requireAdmin();
-  const users = await listDashboardUsers();
-  return <UsersTable data={users} />;
+  const [users, zones] = await Promise.all([
+    listDashboardUsers(),
+    listZonesForUserForm(),
+  ]);
+  return <UsersTable data={users} zones={zones} />;
 }

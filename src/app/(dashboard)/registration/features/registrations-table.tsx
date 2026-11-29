@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type {
+  GameChoice,
   RegistrationRow,
   RegistrationStatus,
   RegistrationType,
@@ -32,18 +33,22 @@ import { createRegistrationColumns } from "./columns";
 
 type TypeFilter = "ALL" | RegistrationType;
 type StatusFilter = "ALL" | RegistrationStatus;
+type GameFilter = "ALL" | GameChoice;
 
 export default function RegistrationsTable({
   data,
   canDelete,
+  variant = "full",
 }: {
   data: RegistrationRow[];
   canDelete: boolean;
+  variant?: "full" | "zone";
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
+  const [gameFilter, setGameFilter] = useState<GameFilter>("ALL");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [dateRange, setDateRange] = useState<DateRangeValue>({});
   const [pagination, setPagination] = useState<PaginationState>({
@@ -52,18 +57,19 @@ export default function RegistrationsTable({
   });
 
   const columns = useMemo(
-    () => createRegistrationColumns(canDelete),
-    [canDelete],
+    () => createRegistrationColumns(canDelete, variant),
+    [canDelete, variant],
   );
 
   const rows = useMemo(() => {
     return data.filter((row) => {
       if (typeFilter !== "ALL" && row.type !== typeFilter) return false;
+      if (gameFilter !== "ALL" && row.game !== gameFilter) return false;
       if (statusFilter !== "ALL" && row.status !== statusFilter) return false;
       if (!rowInDateRange(row.createdAt, dateRange)) return false;
       return true;
     });
-  }, [data, typeFilter, statusFilter, dateRange]);
+  }, [data, typeFilter, gameFilter, statusFilter, dateRange]);
 
   const table = useTable({
     features,
@@ -85,11 +91,13 @@ export default function RegistrationsTable({
         .toLowerCase();
       if (!query) return true;
       const original = row.original;
-      return (
+      const matchesCore =
         original.id.toLowerCase().includes(query) ||
         original.contactName.toLowerCase().includes(query) ||
-        original.teamName.toLowerCase().includes(query) ||
-        original.contactWhatsapp.toLowerCase().includes(query)
+        original.teamName.toLowerCase().includes(query);
+      if (variant === "zone") return matchesCore;
+      return (
+        matchesCore || original.contactWhatsapp.toLowerCase().includes(query)
       );
     },
   });
@@ -139,6 +147,32 @@ export default function RegistrationsTable({
                 <SelectItem value="ALL">All types</SelectItem>
                 <SelectItem value="INDIVIDUAL">Individual</SelectItem>
                 <SelectItem value="SQUAD">Squad</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={gameFilter}
+              onValueChange={(value) => {
+                if (
+                  value === "ALL" ||
+                  value === "PUBG" ||
+                  value === "FREE_FIRE"
+                ) {
+                  setGameFilter(value);
+                  setPagination((current) => ({ ...current, pageIndex: 0 }));
+                }
+              }}
+            >
+              <SelectTrigger
+                className="h-10 w-45 bg-surface-200"
+                aria-label="Filter by game"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All games</SelectItem>
+                <SelectItem value="PUBG">PUBG</SelectItem>
+                <SelectItem value="FREE_FIRE">Free Fire</SelectItem>
               </SelectContent>
             </Select>
 

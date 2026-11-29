@@ -23,6 +23,7 @@ export {
   normalizeReferralCode,
   PLAYER_COUNT,
   SLIP_TYPES,
+  validateGame,
   validateIndividualPlayer,
   validateIndividualRegistration,
   validateReferral,

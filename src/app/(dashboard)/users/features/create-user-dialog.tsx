@@ -22,17 +22,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { DashboardUserRole } from "@/types/users";
+
+export type ZoneOption = {
+  id: string;
+  zoneName: string;
+  referralCode: string;
+};
 
 export default function CreateUserDialog({
   open,
   onOpenChange,
+  zones,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  zones: ZoneOption[];
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [role, setRole] = useState<"admin" | "user">("user");
+  const [role, setRole] = useState<DashboardUserRole>("user");
+  const [gamingZoneId, setGamingZoneId] = useState("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,14 +53,19 @@ export default function CreateUserDialog({
       email: String(form.get("email") ?? ""),
       password: String(form.get("password") ?? ""),
       role,
+      gamingZoneId: role === "zone" ? gamingZoneId : undefined,
     });
     setBusy(false);
     if (!result.ok) {
       toast.error(result.error);
       return;
     }
-    toast.success("User created");
+    toast.success(
+      role === "zone" ? "Zone account created" : "User created",
+    );
     onOpenChange(false);
+    setRole("user");
+    setGamingZoneId("");
     router.refresh();
   }
 
@@ -60,7 +75,8 @@ export default function CreateUserDialog({
         <DialogHeader>
           <DialogTitle>Create user</DialogTitle>
           <DialogDescription>
-            The user will sign in with the email and password you provide.
+            Zone accounts only see registrations for their assigned gaming
+            zone.
           </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={onSubmit}>
@@ -94,7 +110,10 @@ export default function CreateUserDialog({
             <Select
               value={role}
               onValueChange={(value) => {
-                if (value === "admin" || value === "user") setRole(value);
+                if (value === "admin" || value === "user" || value === "zone") {
+                  setRole(value);
+                  if (value !== "zone") setGamingZoneId("");
+                }
               }}
             >
               <SelectTrigger id="role" className="w-full bg-surface-200">
@@ -103,9 +122,40 @@ export default function CreateUserDialog({
               <SelectContent>
                 <SelectItem value="user">User</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="zone">Zone owner</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          {role === "zone" && (
+            <div className="space-y-2">
+              <Label htmlFor="gamingZoneId">Gaming zone</Label>
+              <Select
+                value={gamingZoneId}
+                onValueChange={(value) => {
+                  if (value) setGamingZoneId(value);
+                }}
+              >
+                <SelectTrigger
+                  id="gamingZoneId"
+                  className="w-full bg-surface-200"
+                >
+                  <SelectValue placeholder="Select a zone" />
+                </SelectTrigger>
+                <SelectContent>
+                  {zones.map((zone) => (
+                    <SelectItem key={zone.id} value={zone.id}>
+                      {zone.zoneName} · {zone.referralCode}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {zones.length === 0 && (
+                <p className="text-sm text-status-danger">
+                  Create a gaming zone first, then assign an account.
+                </p>
+              )}
+            </div>
+          )}
           <DialogFooter>
             <Button
               type="button"
@@ -115,7 +165,10 @@ export default function CreateUserDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button
+              type="submit"
+              disabled={busy || (role === "zone" && !gamingZoneId)}
+            >
               {busy ? "Creating…" : "Create user"}
             </Button>
           </DialogFooter>

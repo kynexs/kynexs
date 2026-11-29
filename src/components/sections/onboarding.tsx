@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 import type {
   FormErrors,
+  GameChoice,
   IglDetails,
   IndividualDetails,
   PlayerDetails,
@@ -38,6 +39,7 @@ import {
   emptyPlayer,
   normalizeReferralCode,
   PLAYER_COUNT,
+  validateGame,
   validateIgl,
   validateIndividualPlayer,
   validateReferral,
@@ -75,7 +77,10 @@ const INDIVIDUAL_STEPS = [
     title: "Your details",
     subtitle: "Tell us who you are and your PUBG ID.",
   },
-  { title: "Payment", subtitle: "Pay Rs 500, then upload your slip." },
+  {
+    title: "Payment",
+    subtitle: `Pay Rs ${registrationDetails.individualFee.toLocaleString("en-PK")}, then upload your slip.`,
+  },
   {
     title: "Tournament rules",
     subtitle: "Accept every rule to complete registration.",
@@ -111,6 +116,7 @@ export default function Onboarding({
   const [team, setTeam] = useState<TeamDetails>(newTeam);
   const [individual, setIndividual] =
     useState<IndividualDetails>(emptyIndividual);
+  const [game, setGame] = useState<GameChoice | "">("");
   const [referralCode, setReferralCode] = useState("");
   const [referralServerError, setReferralServerError] = useState("");
   const receipt = useReceiptUpload();
@@ -132,20 +138,24 @@ export default function Onboarding({
         ? "Wait for the upload to finish."
         : (receipt.error ?? "Upload your payment slip.");
 
-  const referralErrors: FormErrors = {
+  const detailsErrors: FormErrors = {
+    ...validateGame({ game }),
     ...validateReferral({ referralCode }),
     ...(referralServerError ? { referralCode: referralServerError } : {}),
   };
 
   const errorsByStep: Record<number, FormErrors> = isIndividual
     ? {
-        0: { ...validateIndividualPlayer(individual), ...referralErrors },
+        0: {
+          ...validateIndividualPlayer(individual),
+          ...detailsErrors,
+        },
         1: slipError ? { slip: slipError } : {},
         2: allAccepted ? {} : { agreements: "Accept every rule to continue." },
         3: {},
       }
     : {
-        0: { ...validateIgl(igl), ...referralErrors },
+        0: { ...validateIgl(igl), ...detailsErrors },
         1: validateTeam(team),
         2: slipError ? { slip: slipError } : {},
         3: allAccepted ? {} : { agreements: "Accept every rule to continue." },
@@ -165,6 +175,7 @@ export default function Onboarding({
     setIgl(emptyIgl());
     setTeam(newTeam());
     setIndividual(emptyIndividual());
+    setGame("");
     setReferralCode("");
     setReferralServerError("");
     receipt.choose(null);
@@ -191,12 +202,18 @@ export default function Onboarding({
     setStatus("loading");
     setServerError("");
     const referral = normalizeReferralCode(referralCode) ?? undefined;
+    if (game !== "PUBG" && game !== "FREE_FIRE") {
+      setServerError("Select a game.");
+      setStatus("error");
+      return;
+    }
     try {
       if (isIndividual) {
         await registerIndividual({
           player: individual,
           agreementsAccepted: true,
           receiptKey: receipt.key,
+          game,
           referralCode: referral,
         });
       } else {
@@ -205,6 +222,7 @@ export default function Onboarding({
           ...team,
           agreementsAccepted: true,
           receiptKey: receipt.key,
+          game,
           referralCode: referral,
         });
       }
@@ -224,6 +242,7 @@ export default function Onboarding({
         ...(isIndividual
           ? validateIndividualPlayer(individual)
           : validateIgl(igl)),
+        ...validateGame({ game }),
         ...validateReferral({ referralCode }),
       };
       if (Object.keys(localGate).length > 0) return setShowErrors(true);
@@ -344,6 +363,8 @@ export default function Onboarding({
                             [field]: value,
                           }))
                         }
+                        game={game}
+                        onGameChange={setGame}
                         referralCode={referralCode}
                         onReferralChange={onReferralChange}
                       />
@@ -389,6 +410,8 @@ export default function Onboarding({
                             [field]: value,
                           }))
                         }
+                        game={game}
+                        onGameChange={setGame}
                         referralCode={referralCode}
                         onReferralChange={onReferralChange}
                       />

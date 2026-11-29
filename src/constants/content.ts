@@ -28,7 +28,7 @@ export const marqueeItems = [
   "Registrations are opened",
   "Battle royale",
   "Build your squad",
-  "Karachi is waiting",
+  "Registration is live",
   "The next generation",
   "Prove yourself",
 ] as const;

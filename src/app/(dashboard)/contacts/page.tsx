@@ -6,7 +6,7 @@ import DashboardPageShell from "@/components/dashboard/page-shell";
 import StatCardsSkeleton from "@/components/dashboard/stat-cards-skeleton";
 import DataTableSkeleton from "@/components/data-table/data-table-skeleton";
 import { can } from "@/services/auth/permissions";
-import { getSession } from "@/services/auth/session";
+import { requireStaff } from "@/services/auth/session";
 import ContactsTable from "./features/contacts-table";
 import ContactSummaryCards from "./features/summary-cards";
 
@@ -38,13 +38,19 @@ export default function ContactsPage() {
 
 async function SummarySection() {
   await connection();
+  await requireStaff();
   const stats = await getContactStats();
   return <ContactSummaryCards stats={stats} />;
 }
 
 async function TableSection() {
   await connection();
-  const [session, contacts] = await Promise.all([getSession(), listContacts()]);
-  const canDelete = session ? can(session, "contact:delete") : false;
-  return <ContactsTable data={contacts} canDelete={canDelete} />;
+  const session = await requireStaff();
+  const contacts = await listContacts();
+  return (
+    <ContactsTable
+      data={contacts}
+      canDelete={can(session, "contact:delete")}
+    />
+  );
 }

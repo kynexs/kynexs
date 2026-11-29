@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Kynexs",
   tagline: "The Next Generation",
   description:
-    "The next generation of competitive gaming is coming. Build your squad, drop in and prove yourself on the biggest stage. The countdown to match day is on.",
+    "PUBG and Free Fire registration is open. Build your squad, drop in and prove yourself on the biggest stage. The countdown to match day is on.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kynexs.com",
   // Registration opening date. Override with NEXT_PUBLIC_LAUNCH_DATE (ISO 8601) without touching code.
   launchDate:
@@ -46,13 +46,13 @@ export const easypaisaDetails = {
 } as const;
 
 export const registrationDetails = {
-  squadFee: 2000,
-  squadFeeText: "2000 is the whole team registration fee.",
-  individualFee: 500,
-  individualFeeText: "500 is the individual registration fee.",
+  squadFee: 3000,
+  squadFeeText: "3000 is the whole team registration fee.",
+  individualFee: 899,
+  individualFeeText: "899 is the individual registration fee.",
   /** @deprecated use squadFee — kept for any leftover imports */
-  registrationFee: 2000,
-  registrationFeeText: "2000 is the whole team registration fee.",
+  registrationFee: 3000,
+  registrationFeeText: "3000 is the whole team registration fee.",
 } as const;
 
 /** Every rule must be ticked before a squad can submit. 5-7 short rules works best. */

@@ -26,10 +26,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatAppDate } from "@/lib/format";
-import type { DashboardUserRow } from "@/types/users";
-import CreateUserDialog from "./create-user-dialog";
+import type { DashboardUserRole, DashboardUserRow } from "@/types/users";
+import CreateUserDialog, { type ZoneOption } from "./create-user-dialog";
 
-export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
+export default function UsersTable({
+  data,
+  zones,
+}: {
+  data: DashboardUserRow[];
+  zones: ZoneOption[];
+}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [dateRange, setDateRange] = useState<DateRangeValue>({});
@@ -43,13 +49,22 @@ export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
       return (
         row.name.toLowerCase().includes(q) ||
         row.email.toLowerCase().includes(q) ||
-        row.role.toLowerCase().includes(q)
+        row.role.toLowerCase().includes(q) ||
+        (row.gamingZoneName?.toLowerCase().includes(q) ?? false)
       );
     });
   }, [data, query, dateRange]);
 
-  async function onRoleChange(userId: string, role: "admin" | "user") {
-    const result = await setDashboardUserRole({ userId, role });
+  async function onRoleChange(
+    userId: string,
+    role: DashboardUserRole,
+    gamingZoneId?: string,
+  ) {
+    const result = await setDashboardUserRole({
+      userId,
+      role,
+      gamingZoneId,
+    });
     if (!result.ok) {
       toast.error(result.error);
       return;
@@ -82,6 +97,7 @@ export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Zone</TableHead>
               <TableHead>Created At</TableHead>
             </TableRow>
           </TableHeader>
@@ -93,21 +109,60 @@ export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
                   <TableCell>{row.email}</TableCell>
                   <TableCell>
                     <Select
-                      value={row.role === "admin" ? "admin" : "user"}
+                      value={
+                        row.role === "admin" || row.role === "zone"
+                          ? row.role
+                          : "user"
+                      }
                       onValueChange={(value) => {
                         if (value === "admin" || value === "user") {
                           void onRoleChange(row.id, value);
+                          return;
+                        }
+                        if (value === "zone") {
+                          const zoneId = row.gamingZoneId ?? zones[0]?.id;
+                          if (!zoneId) {
+                            toast.error(
+                              "Create a gaming zone before assigning zone owner.",
+                            );
+                            return;
+                          }
+                          void onRoleChange(row.id, "zone", zoneId);
                         }
                       }}
                     >
-                      <SelectTrigger className="h-9 w-[120px] bg-surface-200">
+                      <SelectTrigger className="h-9 w-36 bg-surface-200">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="user">User</SelectItem>
                         <SelectItem value="admin">Admin</SelectItem>
+                        <SelectItem value="zone">Zone owner</SelectItem>
                       </SelectContent>
                     </Select>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.role === "zone" ? (
+                      <Select
+                        value={row.gamingZoneId ?? ""}
+                        onValueChange={(value) => {
+                          if (value) void onRoleChange(row.id, "zone", value);
+                        }}
+                      >
+                        <SelectTrigger className="h-9 w-44 bg-surface-200">
+                          <SelectValue placeholder="Select zone" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {zones.map((zone) => (
+                            <SelectItem key={zone.id} value={zone.id}>
+                              {zone.zoneName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      "—"
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatAppDate(row.createdAt)}
@@ -117,7 +172,7 @@ export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   className="h-28 text-center text-muted-foreground"
                 >
                   No users found.
@@ -128,7 +183,11 @@ export default function UsersTable({ data }: { data: DashboardUserRow[] }) {
         </Table>
       </div>
 
-      <CreateUserDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateUserDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        zones={zones}
+      />
     </div>
   );
 }

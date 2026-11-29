@@ -11,7 +11,11 @@ import {
 import { assertRateLimit, clientIp } from "@/lib/rate-limit";
 import { buildReceiptKey, parseReceiptKey } from "@/lib/receipt";
 import { assertCan } from "@/services/auth/permissions";
-import { getSession } from "@/services/auth/session";
+import {
+  getGamingZoneId,
+  getRole,
+  getSession,
+} from "@/services/auth/session";
 import { prisma } from "@/services/prisma";
 import { sendEmails } from "@/services/resend";
 import { deleteObject, s3, storageBucket } from "@/services/s3";
@@ -57,6 +61,7 @@ async function saveRegistration(
       contactArea: data.igl.area,
       agreementsAccepted: true,
       type: data.type,
+      game: data.game,
       fee: data.fee,
       gamingZoneId,
       referralCodeEntered: data.referralCode,
@@ -292,6 +297,8 @@ export async function updateRegistrationStatus(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
+  const allowed = assertCan(session, "registration:update-status");
+  if (!allowed.ok) return allowed;
 
   const id = registrationId?.trim();
   if (!id || id.length < 8 || id.length > 80) {
@@ -305,11 +312,19 @@ export async function updateRegistrationStatus(
     const existing = await prisma.registration.findUnique({ where: { id } });
     if (!existing) return { ok: false, error: "Registration not found." };
 
+    if (
+      getRole(session) === "zone" &&
+      existing.gamingZoneId !== getGamingZoneId(session)
+    ) {
+      return { ok: false, error: "Forbidden" };
+    }
+
     await prisma.registration.update({
       where: { id },
       data: { status, updatedAt: new Date() },
     });
     revalidatePath("/registration");
+    revalidatePath("/zone");
     return { ok: true };
   } catch (error) {
     console.error("update registration status failed", error);

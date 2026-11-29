@@ -9,6 +9,7 @@ export type {
 export type { GamingZoneRow, GamingZoneStats } from "./gaming-zones";
 export type {
   FormErrors,
+  GameChoice,
   IglDetails,
   IndividualDetails,
   IndividualInput,
@@ -24,4 +25,4 @@ export type {
   SlipType,
   TeamDetails,
 } from "./registration";
-export type { DashboardUserRow } from "./users";
+export type { DashboardUserRole, DashboardUserRow } from "./users";

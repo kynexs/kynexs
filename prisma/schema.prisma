@@ -24,6 +24,11 @@ enum RegistrationType {
   SQUAD
 }
 
+enum Game {
+  PUBG
+  FREE_FIRE
+}
+
 model Contact {
   id        String        @id
   name      String
@@ -47,6 +52,7 @@ model GamingZone {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime
   registrations Registration[]
+  users         User[]
 
   @@index([referralCode])
   @@index([createdAt])
@@ -91,6 +97,7 @@ model Registration {
   agreementsAccepted  Boolean
   status              RegistrationStatus @default(PENDING)
   type                RegistrationType   @default(SQUAD)
+  game                Game               @default(PUBG)
   fee                 Int                @default(2000)
   gamingZoneId        String?
   referralCodeEntered String?
@@ -103,6 +110,7 @@ model Registration {
   @@index([contactEmail])
   @@index([status, createdAt])
   @@index([type, createdAt])
+  @@index([game, createdAt])
   @@index([gamingZoneId])
   @@index([createdAt])
 }
@@ -116,21 +124,24 @@ model RateLimitHit {
 }
 
 model User {
-  id            String    @id
+  id            String      @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean     @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
   role          String?
-  banned        Boolean?  @default(false)
+  banned        Boolean?    @default(false)
   banReason     String?
   banExpires    DateTime?
+  gamingZoneId  String?
+  gamingZone    GamingZone? @relation(fields: [gamingZoneId], references: [id], onDelete: SetNull)
   sessions      Session[]
   accounts      Account[]
 
   @@unique([email])
+  @@index([gamingZoneId])
   @@map("user")
 }
 

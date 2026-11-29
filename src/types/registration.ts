@@ -6,6 +6,7 @@ export type SlipType =
 
 export type RegistrationType = "INDIVIDUAL" | "SQUAD";
 export type RegistrationStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type GameChoice = "PUBG" | "FREE_FIRE";
 
 export type IglDetails = {
   fullName: string;
@@ -37,6 +38,7 @@ export type RegistrationInput = TeamDetails & {
   igl: IglDetails;
   agreementsAccepted: boolean;
   receiptKey: string;
+  game: GameChoice;
   referralCode?: string;
 };
 
@@ -44,6 +46,7 @@ export type IndividualInput = {
   player: IndividualDetails;
   agreementsAccepted: boolean;
   receiptKey: string;
+  game: GameChoice;
   referralCode?: string;
 };
 
@@ -57,6 +60,7 @@ export type RegistrationData = {
   receiptFileName: string;
   teamName: string;
   type: RegistrationType;
+  game: GameChoice;
   fee: number;
   referralCode: string | null;
   igl: {
@@ -107,6 +111,7 @@ export type RegistrationRow = {
   contactArea: string;
   status: RegistrationStatus;
   type: RegistrationType;
+  game: GameChoice;
   fee: number;
   referralCodeEntered: string | null;
   createdAt: string;
@@ -119,6 +124,8 @@ export type RegistrationStats = {
   totalPlayers: number;
   squadCount: number;
   individualCount: number;
+  pubgCount: number;
+  freeFireCount: number;
   withSlip: number;
   withoutSlip: number;
 };
