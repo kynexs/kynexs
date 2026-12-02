@@ -26,6 +26,7 @@ export {
   validateGame,
   validateIndividualPlayer,
   validateIndividualRegistration,
+  validatePartnerReferral,
   validateReferral,
   validateIgl,
   validateRegistration,

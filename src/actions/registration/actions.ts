@@ -44,11 +44,34 @@ async function assertEmailAvailable(email: string): Promise<void> {
   }
 }
 
+async function resolveReferralPartner(code: string | null | undefined): Promise<{
+  gamingZoneId: string | null;
+  instituteId: string | null;
+}> {
+  if (!code) return { gamingZoneId: null, instituteId: null };
+
+  const zone = await prisma.gamingZone.findUnique({
+    where: { referralCode: code },
+    select: { id: true },
+  });
+  if (zone) return { gamingZoneId: zone.id, instituteId: null };
+
+  const institute = await prisma.institute.findUnique({
+    where: { referralCode: code },
+    select: { id: true },
+  });
+  if (institute) return { gamingZoneId: null, instituteId: institute.id };
+
+  throw new Error(
+    "This referral code is incorrect. Select a valid gaming zone or institute.",
+  );
+}
+
 async function saveRegistration(
   data: RegistrationData,
   fileUrl: string,
   parsed: NonNullable<ReturnType<typeof parseReceiptKey>>,
-  gamingZoneId: string | null,
+  refs: { gamingZoneId: string | null; instituteId: string | null },
 ): Promise<void> {
   await prisma.registration.create({
     data: {
@@ -63,7 +86,8 @@ async function saveRegistration(
       type: data.type,
       game: data.game,
       fee: data.fee,
-      gamingZoneId,
+      gamingZoneId: refs.gamingZoneId,
+      instituteId: refs.instituteId,
       referralCodeEntered: data.referralCode,
       updatedAt: new Date(),
       Player: {
@@ -176,18 +200,10 @@ export async function registerSquad(input: RegistrationInput): Promise<void> {
   const parsed = parseReceiptKey(data.receiptKey);
   if (!parsed) throw new Error("Upload your payment slip.");
 
-  let gamingZoneId: string | null = null;
+  let refs = { gamingZoneId: null as string | null, instituteId: null as string | null };
   if (data.referralCode) {
     log("3/6 resolve referral", data.referralCode);
-    const zone = await prisma.gamingZone.findUnique({
-      where: { referralCode: data.referralCode },
-    });
-    if (!zone) {
-      throw new Error(
-        "This referral code is incorrect. Enter a valid gaming zone referral code.",
-      );
-    }
-    gamingZoneId = zone.id;
+    refs = await resolveReferralPartner(data.referralCode);
   } else {
     log("3/6 no referral code");
   }
@@ -201,7 +217,7 @@ export async function registerSquad(input: RegistrationInput): Promise<void> {
 
   try {
     log("5/6 save registration to db");
-    await saveRegistration(data, fileUrl, parsed, gamingZoneId);
+    await saveRegistration(data, fileUrl, parsed, refs);
     log("5/6 db save ok", data.registrationId);
   } catch (error) {
     console.error("registration failed", error);
@@ -243,18 +259,10 @@ export async function registerIndividual(
   const parsed = parseReceiptKey(data.receiptKey);
   if (!parsed) throw new Error("Upload your payment slip.");
 
-  let gamingZoneId: string | null = null;
+  let refs = { gamingZoneId: null as string | null, instituteId: null as string | null };
   if (data.referralCode) {
     log("2/5 resolve referral", data.referralCode);
-    const zone = await prisma.gamingZone.findUnique({
-      where: { referralCode: data.referralCode },
-    });
-    if (!zone) {
-      throw new Error(
-        "This referral code is incorrect. Enter a valid gaming zone referral code.",
-      );
-    }
-    gamingZoneId = zone.id;
+    refs = await resolveReferralPartner(data.referralCode);
   } else {
     log("2/5 no referral code");
   }
@@ -268,7 +276,7 @@ export async function registerIndividual(
 
   try {
     log("4/5 save registration to db");
-    await saveRegistration(data, fileUrl, parsed, gamingZoneId);
+    await saveRegistration(data, fileUrl, parsed, refs);
     log("4/5 db save ok", data.registrationId);
   } catch (error) {
     console.error("individual registration failed", error);

@@ -15,7 +15,7 @@ export default function GamingZoneSummaryCards({
         value={stats.referredRegistrations}
         description={
           <p className="text-sm text-muted-foreground">
-            Squads that signed up with a gaming zone referral code
+            Registrations that signed up with a gaming zone referral code
           </p>
         }
       />

@@ -6,6 +6,7 @@ const protectedPrefixes = [
   "/registration",
   "/total-matches",
   "/gaming-zones",
+  "/institute",
   "/contacts",
   "/users",
   "/zone",

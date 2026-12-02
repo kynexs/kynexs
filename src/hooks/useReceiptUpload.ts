@@ -60,12 +60,16 @@ export function useReceiptUpload() {
       },
       (err: unknown) => {
         if (cancelled) return;
+        const raw = err instanceof Error ? err.message : String(err ?? "");
+        const tooLarge =
+          /body exceeded|body size limit|too large|payload too large/i.test(
+            raw,
+          );
         patch({
           status: "error",
-          error:
-            err instanceof Error
-              ? err.message
-              : "Upload failed. Please try again.",
+          error: tooLarge
+            ? "This image is too large. Please reupload a file under 5 MB."
+            : raw || "Upload failed. Please try again.",
         });
       },
     );

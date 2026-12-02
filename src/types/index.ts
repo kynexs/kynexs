@@ -8,6 +8,19 @@ export type {
 } from "./contact";
 export type { GamingZoneRow, GamingZoneStats } from "./gaming-zones";
 export type {
+  InstituteRow,
+  InstituteStats,
+  InstituteType,
+  ReferralPartner,
+} from "./institute";
+export type {
+  OverviewContactItem,
+  OverviewData,
+  OverviewRegistrationItem,
+  OverviewStats,
+  OverviewUserItem,
+} from "./overview";
+export type {
   FormErrors,
   GameChoice,
   IglDetails,

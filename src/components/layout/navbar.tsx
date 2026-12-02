@@ -74,7 +74,7 @@ export default function Navbar() {
             )}
           >
             <a
-              href="#top"
+              href="/"
               aria-label={`${siteConfig.name} home`}
               className="shrink-0"
             >
@@ -115,7 +115,7 @@ export default function Navbar() {
 
             <div className="flex items-center gap-3">
               <a
-                href="#contact"
+                href="/#contact"
                 className={cn(
                   buttonVariants({
                     className:

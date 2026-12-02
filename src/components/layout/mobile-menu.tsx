@@ -115,7 +115,7 @@ export default function MobileMenu({
             className="h-auto min-h-14 w-full gap-2 rounded-md px-8 font-heading text-base font-semibold tracking-wide uppercase"
             onClick={() => {
               onClose();
-              window.location.hash = "join";
+              window.location.href = "/#join";
             }}
           >
             Registration

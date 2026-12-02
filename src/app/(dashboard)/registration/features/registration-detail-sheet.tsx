@@ -97,7 +97,7 @@ export default function RegistrationDetailSheet({
                         <dd className="text-foreground">{player.fullName}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs uppercase">PUBG name</dt>
+                        <dt className="text-xs uppercase">In-Game Name</dt>
                         <dd className="text-foreground">{player.pubgName}</dd>
                       </div>
                       <div>

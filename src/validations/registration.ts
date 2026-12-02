@@ -91,7 +91,7 @@ export function validateTeam(raw: unknown): FormErrors {
     collect(
       errors,
       `players.${i}.pubgName`,
-      validateText(p.pubgName, "PUBG name", 2, 32),
+      validateText(p.pubgName, "In-Game Name", 2, 32),
     );
   }
   return errors;
@@ -105,7 +105,7 @@ export function validateIndividualPlayer(raw: unknown): FormErrors {
   collect(
     errors,
     "player.pubgName",
-    validateText(player.pubgName, "PUBG ID", 2, 32),
+    validateText(player.pubgName, "In-Game Name", 2, 32),
   );
   return errors;
 }
@@ -118,7 +118,7 @@ export function validateSlip(
     return "Slip must be a JPG, PNG, WebP or PDF file.";
   if (file.size === 0) return "That file is empty.";
   if (file.size > MAX_SLIP_BYTES)
-    return `Slip must be under ${MAX_SLIP_BYTES / 1024 / 1024} MB.`;
+    return `This image is too large. Please reupload a file under ${MAX_SLIP_BYTES / 1024 / 1024} MB.`;
   return null;
 }
 
@@ -154,6 +154,19 @@ export function validateReferral(raw: unknown): FormErrors {
   const errors: FormErrors = {};
   const referral = normalizeReferralCode(input.referralCode);
   if (referral && referral.length > 32) {
+    errors.referralCode = "Referral code is too long.";
+  }
+  return errors;
+}
+
+/** Required partner selection on the public referral registration form. */
+export function validatePartnerReferral(raw: unknown): FormErrors {
+  const input = obj(raw);
+  const errors: FormErrors = {};
+  const referral = normalizeReferralCode(input.referralCode);
+  if (!referral) {
+    errors.referralCode = "Select a gaming zone or institute.";
+  } else if (referral.length > 32) {
     errors.referralCode = "Referral code is too long.";
   }
   return errors;

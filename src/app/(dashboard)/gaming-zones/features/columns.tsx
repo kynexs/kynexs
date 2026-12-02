@@ -36,6 +36,22 @@ export function gamingZoneColumns(canDelete: boolean) {
       header: "Location",
       filterFn: "includesString",
     }),
+    columnHelper.accessor("individualCount", {
+      id: "individualCount",
+      header: "Individual regs",
+      cell: ({ getValue }) => (
+        <span className="tabular-nums">{getValue()}</span>
+      ),
+      sortFn: "alphanumeric",
+    }),
+    columnHelper.accessor("squadCount", {
+      id: "squadCount",
+      header: "Squad regs",
+      cell: ({ getValue }) => (
+        <span className="tabular-nums">{getValue()}</span>
+      ),
+      sortFn: "alphanumeric",
+    }),
     columnHelper.accessor("referralCode", {
       id: "referralCode",
       header: "Referral code",

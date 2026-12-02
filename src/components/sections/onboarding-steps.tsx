@@ -39,6 +39,10 @@ import {
 const fieldClass =
   "h-12 rounded-lg border-white/10 bg-surface-200 px-4 text-base text-white placeholder:text-text-muted md:text-base";
 
+/** Shared select trigger: taller py so Game / Partner dropdowns aren't cramped. */
+const selectFieldClass =
+  "h-auto min-h-14 w-full rounded-lg border-white/10 bg-surface-200 px-4 py-3.5 text-base text-white data-placeholder:text-text-muted md:text-base";
+
 const FIELD_PROPS = {
   fullName: { label: "Full name", placeholder: "e.g. Ali Khan", maxLength: 60 },
   whatsapp: {
@@ -67,8 +71,8 @@ const FIELD_PROPS = {
     maxLength: 80,
   },
   pubgName: {
-    label: "PUBG in-game ID",
-    placeholder: "In-game name / ID",
+    label: "In-Game Name",
+    placeholder: "Your in-game name",
     maxLength: 32,
   },
 } as const;
@@ -151,7 +155,7 @@ function GameSelectField({
       >
         <SelectTrigger
           id="game"
-          className={cn(fieldClass, "w-full")}
+          className={selectFieldClass}
           aria-invalid={error ? true : undefined}
         >
           <SelectValue placeholder="PUBG or Free Fire" />
@@ -170,11 +174,13 @@ function GameSelectField({
   );
 }
 
-function ReferralCodeField({
+function PartnerSelectField({
+  partners,
   value,
   error,
   onChange,
 }: {
+  partners: { label: string; referralCode: string }[];
   value: string;
   error?: string;
   onChange: (value: string) => void;
@@ -182,23 +188,35 @@ function ReferralCodeField({
   return (
     <div className="sm:col-span-2">
       <Label
-        htmlFor="referralCode"
+        htmlFor="referralPartner"
         className="mb-2 text-sm font-medium text-text-secondary"
       >
-        Referral code{" "}
-        <span className="font-normal text-text-muted">(optional)</span>
+        Gaming zone / institute
       </Label>
-      <Input
-        id="referralCode"
-        name="referralCode"
-        value={value}
-        placeholder="Gaming zone referral code"
-        maxLength={32}
-        autoComplete="off"
-        aria-invalid={error ? true : undefined}
-        className={fieldClass}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <Select
+        value={value || undefined}
+        onValueChange={(next) => {
+          if (typeof next === "string") onChange(next);
+        }}
+      >
+        <SelectTrigger
+          id="referralPartner"
+          className={selectFieldClass}
+          aria-invalid={error ? true : undefined}
+        >
+          <SelectValue placeholder="Select a partner" />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} sideOffset={6}>
+          {partners.map((partner) => (
+            <SelectItem
+              key={partner.referralCode}
+              value={partner.referralCode}
+            >
+              {partner.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {error && (
         <p role="alert" className="mt-2 text-sm text-status-danger">
           {error}
@@ -214,6 +232,7 @@ export function IglStep({
   onChange,
   game,
   onGameChange,
+  partners,
   referralCode,
   onReferralChange,
 }: {
@@ -222,8 +241,9 @@ export function IglStep({
   onChange: (field: keyof IglDetails, value: string) => void;
   game: GameChoice | "";
   onGameChange: (value: GameChoice) => void;
-  referralCode: string;
-  onReferralChange: (value: string) => void;
+  partners?: { label: string; referralCode: string }[];
+  referralCode?: string;
+  onReferralChange?: (value: string) => void;
 }) {
   const field = (
     kind: keyof IglDetails,
@@ -252,11 +272,14 @@ export function IglStep({
         error={errors.game}
         onChange={onGameChange}
       />
-      <ReferralCodeField
-        value={referralCode}
-        error={errors.referralCode}
-        onChange={onReferralChange}
-      />
+      {partners && onReferralChange ? (
+        <PartnerSelectField
+          partners={partners}
+          value={referralCode ?? ""}
+          error={errors.referralCode}
+          onChange={onReferralChange}
+        />
+      ) : null}
     </div>
   );
 }
@@ -267,6 +290,7 @@ export function IndividualStep({
   onChange,
   game,
   onGameChange,
+  partners,
   referralCode,
   onReferralChange,
 }: {
@@ -275,8 +299,9 @@ export function IndividualStep({
   onChange: (field: keyof IndividualDetails, value: string) => void;
   game: GameChoice | "";
   onGameChange: (value: GameChoice) => void;
-  referralCode: string;
-  onReferralChange: (value: string) => void;
+  partners?: { label: string; referralCode: string }[];
+  referralCode?: string;
+  onReferralChange?: (value: string) => void;
 }) {
   const field = (
     kind: keyof IndividualDetails,
@@ -306,11 +331,14 @@ export function IndividualStep({
         error={errors.game}
         onChange={onGameChange}
       />
-      <ReferralCodeField
-        value={referralCode}
-        error={errors.referralCode}
-        onChange={onReferralChange}
-      />
+      {partners && onReferralChange ? (
+        <PartnerSelectField
+          partners={partners}
+          value={referralCode ?? ""}
+          error={errors.referralCode}
+          onChange={onReferralChange}
+        />
+      ) : null}
     </div>
   );
 }

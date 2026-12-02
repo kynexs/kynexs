@@ -5,6 +5,8 @@ export type GamingZoneRow = {
   zoneLocation: string;
   referralCode: string;
   registrationCount: number;
+  individualCount: number;
+  squadCount: number;
   createdAt: string;
 };
 

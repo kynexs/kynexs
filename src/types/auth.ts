@@ -6,6 +6,8 @@ export type Permission =
   | "contact:delete"
   | "gaming-zone:read"
   | "gaming-zone:delete"
+  | "institute:read"
+  | "institute:delete"
   | "users:manage"
   | "overview:read"
   | "matches:read"

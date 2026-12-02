@@ -41,18 +41,30 @@ export async function getGamingZoneStats(): Promise<GamingZoneStats> {
 export async function listGamingZones(): Promise<GamingZoneRow[]> {
   const rows = await prisma.gamingZone.findMany({
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { registrations: true } } },
+    include: {
+      registrations: { select: { type: true } },
+    },
   });
 
-  return rows.map((row) => ({
-    id: row.id,
-    zoneName: row.zoneName,
-    zoneNumber: row.zoneNumber,
-    zoneLocation: row.zoneLocation,
-    referralCode: row.referralCode,
-    registrationCount: row._count.registrations,
-    createdAt: row.createdAt.toISOString(),
-  }));
+  return rows.map((row) => {
+    let individualCount = 0;
+    let squadCount = 0;
+    for (const registration of row.registrations) {
+      if (registration.type === "INDIVIDUAL") individualCount += 1;
+      else squadCount += 1;
+    }
+    return {
+      id: row.id,
+      zoneName: row.zoneName,
+      zoneNumber: row.zoneNumber,
+      zoneLocation: row.zoneLocation,
+      referralCode: row.referralCode,
+      registrationCount: individualCount + squadCount,
+      individualCount,
+      squadCount,
+      createdAt: row.createdAt.toISOString(),
+    };
+  });
 }
 
 export async function createGamingZone(input: {

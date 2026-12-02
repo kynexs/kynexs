@@ -10,7 +10,7 @@ export default function Footer() {
       <Container>
         <div className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <a href="#top" aria-label="Back to top" className="inline-block">
+            <a href="/" aria-label="Back to top" className="inline-block">
               <Logo size="lg" />
             </a>
             <p className="mt-5 font-display text-2xl font-bold tracking-wide text-text-secondary uppercase">

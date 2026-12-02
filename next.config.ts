@@ -14,6 +14,12 @@ const host = storageHostname();
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/adapter-pg", "pg"],
+  // Match MAX_SLIP_BYTES (5 MB) so receipt Server Actions accept large slips.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "5mb",
+    },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

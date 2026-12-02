@@ -12,7 +12,7 @@ import { prisma } from "@/services/prisma";
 import { validateText } from "@/validations/fields";
 import { normalizeReferralCode } from "@/validations/registration";
 
-/** Public check used by onboarding before advancing past the details step. */
+/** Public check used by referral onboarding before advancing past the details step. */
 export async function checkReferralCode(
   raw: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -20,8 +20,7 @@ export async function checkReferralCode(
   if (!code) {
     return {
       ok: false,
-      error:
-        "Enter a valid gaming zone referral code, or leave the field empty.",
+      error: "Select a gaming zone or institute.",
     };
   }
   if (code.length > 32) {
@@ -32,14 +31,19 @@ export async function checkReferralCode(
     where: { referralCode: code },
     select: { id: true },
   });
-  if (!zone) {
-    return {
-      ok: false,
-      error:
-        "This referral code is incorrect. Enter a valid gaming zone referral code.",
-    };
-  }
-  return { ok: true };
+  if (zone) return { ok: true };
+
+  const institute = await prisma.institute.findUnique({
+    where: { referralCode: code },
+    select: { id: true },
+  });
+  if (institute) return { ok: true };
+
+  return {
+    ok: false,
+    error:
+      "This referral code is incorrect. Select a valid gaming zone or institute.",
+  };
 }
 
 function parseZoneFields(input: {

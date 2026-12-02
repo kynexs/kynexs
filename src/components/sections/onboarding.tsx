@@ -24,6 +24,7 @@ import {
   tournamentRules,
 } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import type { ReferralPartner } from "@/types/institute";
 import type {
   FormErrors,
   GameChoice,
@@ -42,7 +43,7 @@ import {
   validateGame,
   validateIgl,
   validateIndividualPlayer,
-  validateReferral,
+  validatePartnerReferral,
   validateTeam,
 } from "@/validations/registration";
 
@@ -75,7 +76,7 @@ const SQUAD_STEPS = [
 const INDIVIDUAL_STEPS = [
   {
     title: "Your details",
-    subtitle: "Tell us who you are and your PUBG ID.",
+    subtitle: "Tell us who you are and your In-Game Name.",
   },
   {
     title: "Payment",
@@ -99,12 +100,16 @@ export default function Onboarding({
   open,
   onClose,
   mode,
+  partners,
 }: {
   open: boolean;
   onClose: () => void;
   mode: RegistrationType;
+  /** When set, step 0 requires a partner select (referral form). Landing omits this. */
+  partners?: ReferralPartner[];
 }) {
   const isIndividual = mode === "INDIVIDUAL";
+  const requirePartner = partners !== undefined;
   const steps = isIndividual ? INDIVIDUAL_STEPS : SQUAD_STEPS;
   const rules = isIndividual ? individualTournamentRules : tournamentRules;
   const last = steps.length - 1;
@@ -140,8 +145,14 @@ export default function Onboarding({
 
   const detailsErrors: FormErrors = {
     ...validateGame({ game }),
-    ...validateReferral({ referralCode }),
-    ...(referralServerError ? { referralCode: referralServerError } : {}),
+    ...(requirePartner
+      ? {
+          ...validatePartnerReferral({ referralCode }),
+          ...(referralServerError
+            ? { referralCode: referralServerError }
+            : {}),
+        }
+      : {}),
   };
 
   const errorsByStep: Record<number, FormErrors> = isIndividual
@@ -201,7 +212,9 @@ export default function Onboarding({
   const submit = async () => {
     setStatus("loading");
     setServerError("");
-    const referral = normalizeReferralCode(referralCode) ?? undefined;
+    const referral = requirePartner
+      ? (normalizeReferralCode(referralCode) ?? undefined)
+      : undefined;
     if (game !== "PUBG" && game !== "FREE_FIRE") {
       setServerError("Select a game.");
       setStatus("error");
@@ -243,12 +256,17 @@ export default function Onboarding({
           ? validateIndividualPlayer(individual)
           : validateIgl(igl)),
         ...validateGame({ game }),
-        ...validateReferral({ referralCode }),
+        ...(requirePartner ? validatePartnerReferral({ referralCode }) : {}),
       };
       if (Object.keys(localGate).length > 0) return setShowErrors(true);
 
-      const code = normalizeReferralCode(referralCode);
-      if (code) {
+      if (requirePartner) {
+        const code = normalizeReferralCode(referralCode);
+        if (!code) {
+          setReferralServerError("Select a gaming zone or institute.");
+          setShowErrors(true);
+          return;
+        }
         setStatus("loading");
         const result = await checkReferralCode(code);
         setStatus("idle");
@@ -365,8 +383,11 @@ export default function Onboarding({
                         }
                         game={game}
                         onGameChange={setGame}
+                        partners={partners}
                         referralCode={referralCode}
-                        onReferralChange={onReferralChange}
+                        onReferralChange={
+                          requirePartner ? onReferralChange : undefined
+                        }
                       />
                     )}
                     {step === 1 && (
@@ -412,8 +433,11 @@ export default function Onboarding({
                         }
                         game={game}
                         onGameChange={setGame}
+                        partners={partners}
                         referralCode={referralCode}
-                        onReferralChange={onReferralChange}
+                        onReferralChange={
+                          requirePartner ? onReferralChange : undefined
+                        }
                       />
                     )}
                     {step === 1 && (

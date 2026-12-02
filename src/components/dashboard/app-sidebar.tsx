@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2Icon,
   ClipboardList,
   Gamepad2,
   LayoutDashboard,
@@ -32,13 +33,12 @@ const staffNav = [
   { title: "Overview", href: "/overview", icon: LayoutDashboard },
   { title: "Registration", href: "/registration", icon: ClipboardList },
   { title: "Matches", href: "/total-matches", icon: Swords },
-  { title: "Contacts", href: "/contacts", icon: Mail },
+  { title: "Institutes", href: "/institute", icon: Building2Icon },
   { title: "Zones", href: "/gaming-zones", icon: Gamepad2 },
+  { title: "Contacts", href: "/contacts", icon: Mail },
 ] as const;
 
-const zoneNav = [
-  { title: "My zone", href: "/zone", icon: MapPin },
-] as const;
+const zoneNav = [{ title: "My zone", href: "/zone", icon: MapPin }] as const;
 
 const roleLabel: Record<AppRole, string> = {
   admin: "Admin",

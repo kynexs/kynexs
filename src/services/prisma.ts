@@ -18,6 +18,13 @@ function createPrisma() {
   return new PrismaClient({ adapter });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrisma();
+function getPrisma() {
+  const cached = globalForPrisma.prisma;
+  // HMR can keep a client from before `prisma generate` (missing new delegates).
+  if (cached?.institute) return cached;
+  const client = createPrisma();
+  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  return client;
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export const prisma = getPrisma();

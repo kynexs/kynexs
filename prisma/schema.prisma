@@ -29,6 +29,14 @@ enum Game {
   FREE_FIRE
 }
 
+enum InstituteType {
+  INSTITUTE
+  SCHOOL
+  COLLEGE
+  COACHING
+  UNIVERSITY
+}
+
 model Contact {
   id        String        @id
   name      String
@@ -57,6 +65,23 @@ model GamingZone {
   @@index([referralCode])
   @@index([createdAt])
   @@index([zoneName])
+}
+
+model Institute {
+  id            String         @id
+  name          String
+  number        String
+  location      String
+  referralCode  String         @unique
+  type          InstituteType
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime
+  registrations Registration[]
+
+  @@index([referralCode])
+  @@index([createdAt])
+  @@index([name])
+  @@index([type])
 }
 
 model Player {
@@ -100,18 +125,21 @@ model Registration {
   game                Game               @default(PUBG)
   fee                 Int                @default(2000)
   gamingZoneId        String?
+  instituteId         String?
   referralCodeEntered String?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime
   Player              Player[]
   Receipt             Receipt?
   gamingZone          GamingZone?        @relation(fields: [gamingZoneId], references: [id], onDelete: SetNull)
+  institute           Institute?         @relation(fields: [instituteId], references: [id], onDelete: SetNull)
 
   @@index([contactEmail])
   @@index([status, createdAt])
   @@index([type, createdAt])
   @@index([game, createdAt])
   @@index([gamingZoneId])
+  @@index([instituteId])
   @@index([createdAt])
 }
 

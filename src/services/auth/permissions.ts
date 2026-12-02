@@ -8,6 +8,7 @@ const adminOnly: Permission[] = [
   "registration:delete",
   "contact:delete",
   "gaming-zone:delete",
+  "institute:delete",
   "users:manage",
 ];
 
@@ -16,6 +17,7 @@ const staffOnly: Permission[] = [
   "matches:read",
   "contact:read",
   "gaming-zone:read",
+  "institute:read",
   "registration:read",
   "registration:update-status",
   ...adminOnly,

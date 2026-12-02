@@ -8,10 +8,10 @@ export const siteConfig = {
   launchDate:
     process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "2026-12-19T16:00:00+05:00",
   nav: [
-    { href: "#features", id: "features", label: "What's Coming" },
-    { href: "#how", id: "how", label: "How It Works" },
-    { href: "#squad", id: "squad", label: "Players" },
-    { href: "#join", id: "join", label: "" },
+    { href: "/#features", id: "features", label: "What's Coming" },
+    { href: "/#how", id: "how", label: "How It Works" },
+    { href: "/#squad", id: "squad", label: "Players" },
+    { href: "/#join", id: "join", label: "" },
   ],
   // Add real URLs here; entries without an href render as "soon" chips.
   // Todo -- Add real WhatsApp number and Facebook page URL.
@@ -60,10 +60,11 @@ export const tournamentRules = [
   "I will play fair. No cheating, hacks, scripts or teaming with other squads.",
   "No emulators. Every player competes on a real mobile device.",
   "My squad will be on time for every match and check-in.",
-  "All players will use the PUBG names registered in this form.",
+  "All players will use the In-Game Names registered in this form.",
   "I will keep my squad's WhatsApp number reachable for match updates.",
   "All the details I provided are true, and my payment slip is genuine.",
   "The organiser's decisions are final.",
+  "Participants must arrange and manage their own mobile data / internet. Kynexs is not responsible for connectivity issues. Backup internet may be provided, but your own data connection remains the first priority.",
 ] as const;
 
 /** individual placement rule. */
@@ -71,11 +72,12 @@ export const individualTournamentRules = [
   "I will play fair. No cheating, hacks, scripts or teaming with other players.",
   "No emulators. I will compete only on a real mobile device.",
   "I will be on time for every match and check-in.",
-  "I will use the PUBG name registered in this form.",
+  "I will use the In-Game Name registered in this form.",
   "I will keep my WhatsApp number reachable for match updates.",
   "All the details I provided are true, and my payment slip is genuine.",
   "The organiser's decisions are final.",
   "I accept that the organisers may assign me to any squad, and I will not dispute that assignment on match day.",
+  "Participants must arrange and manage their own mobile data / internet. Kynexs is not responsible for connectivity issues. Backup internet may be provided, but your own data connection remains the first priority.",
 ] as const;
 
 export const confirmationMessage =
