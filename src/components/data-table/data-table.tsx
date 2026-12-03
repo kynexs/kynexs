@@ -68,7 +68,7 @@ export default function DataTable({
   return (
     <div className="space-y-4">
       {toolbar}
-      <div className="overflow-hidden rounded-xl border border-border bg-surface-100/60">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface-100/60">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

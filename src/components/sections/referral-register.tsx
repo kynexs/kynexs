@@ -42,6 +42,14 @@ export default function ReferralRegister({
             <dl className="divide-y divide-white/10 border border-white/10 bg-surface-200/60">
               <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <dt className="font-heading text-[11px] font-semibold tracking-[0.2em] text-text-muted uppercase">
+                  Event
+                </dt>
+                <dd className="font-heading text-sm font-semibold text-white sm:text-right">
+                  {siteConfig.matchDayLabel}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <dt className="font-heading text-[11px] font-semibold tracking-[0.2em] text-text-muted uppercase">
                   Squad fee
                 </dt>
                 <dd className="font-heading text-sm font-semibold text-lime sm:text-right">

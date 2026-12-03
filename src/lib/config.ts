@@ -4,9 +4,11 @@ export const siteConfig = {
   description:
     "PUBG and Free Fire registration is open. Build your squad, drop in and prove yourself on the biggest stage. The countdown to match day is on.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kynexs.com",
-  // Registration opening date. Override with NEXT_PUBLIC_LAUNCH_DATE (ISO 8601) without touching code.
+  // Countdown target (event start). Override with NEXT_PUBLIC_LAUNCH_DATE (ISO 8601).
   launchDate:
     process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "2026-12-19T16:00:00+05:00",
+  /** Visible MATCH DAY label (range). Keep in sync with launchDate start time. */
+  matchDayLabel: "19 - 20 December 2026 · 4:00 PM PKT",
   nav: [
     { href: "/#features", id: "features", label: "What's Coming" },
     { href: "/#how", id: "how", label: "How It Works" },
@@ -45,15 +47,23 @@ export const easypaisaDetails = {
   number: "03322445429",
 } as const;
 
+function feeFromEnv(raw: string | undefined, fallback: number): number {
+  const n = Number.parseInt(String(raw ?? "").trim(), 10);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
+const squadFee = feeFromEnv(process.env.NEXT_PUBLIC_SQUAD_FEE, 3000);
+const individualFee = feeFromEnv(process.env.NEXT_PUBLIC_INDIVIDUAL_FEE, 990);
+
 export const registrationDetails = {
-  squadFee: 3000,
-  squadFeeText: "3000 is the whole team registration fee.",
-  individualFee: 899,
-  individualFeeText: "899 is the individual registration fee.",
+  squadFee,
+  squadFeeText: `${squadFee} is the whole team registration fee.`,
+  individualFee,
+  individualFeeText: `${individualFee} is the individual registration fee.`,
   /** @deprecated use squadFee — kept for any leftover imports */
-  registrationFee: 3000,
-  registrationFeeText: "3000 is the whole team registration fee.",
-} as const;
+  registrationFee: squadFee,
+  registrationFeeText: `${squadFee} is the whole team registration fee.`,
+};
 
 /** Every rule must be ticked before a squad can submit. 5-7 short rules works best. */
 export const tournamentRules = [

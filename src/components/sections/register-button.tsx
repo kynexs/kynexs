@@ -91,7 +91,9 @@ export default function RegisterButton() {
                       Event
                     </dt>
                     <dd className="font-heading text-sm font-semibold text-white sm:text-right">
-                      {formatLaunch(siteConfig.launchDate) || "Match day TBA"}
+                      {siteConfig.matchDayLabel ||
+                        formatLaunch(siteConfig.launchDate) ||
+                        "Match day TBA"}
                     </dd>
                   </div>
                   <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

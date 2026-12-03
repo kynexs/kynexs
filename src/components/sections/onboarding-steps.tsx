@@ -10,7 +10,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -21,6 +23,7 @@ import {
   easypaisaDetails,
 } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import type { ReferralPartner } from "@/types/institute";
 import type {
   FormErrors,
   GameChoice,
@@ -180,11 +183,14 @@ function PartnerSelectField({
   error,
   onChange,
 }: {
-  partners: { label: string; referralCode: string }[];
+  partners: ReferralPartner[];
   value: string;
   error?: string;
   onChange: (value: string) => void;
 }) {
+  const zones = partners.filter((partner) => partner.kind === "zone");
+  const institutes = partners.filter((partner) => partner.kind === "institute");
+
   return (
     <div className="sm:col-span-2">
       <Label
@@ -207,14 +213,32 @@ function PartnerSelectField({
           <SelectValue placeholder="Select a partner" />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false} sideOffset={6}>
-          {partners.map((partner) => (
-            <SelectItem
-              key={partner.referralCode}
-              value={partner.referralCode}
-            >
-              {partner.label}
-            </SelectItem>
-          ))}
+          {zones.length > 0 ? (
+            <SelectGroup>
+              <SelectLabel>Gaming Zones</SelectLabel>
+              {zones.map((partner) => (
+                <SelectItem
+                  key={partner.referralCode}
+                  value={partner.referralCode}
+                >
+                  {partner.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ) : null}
+          {institutes.length > 0 ? (
+            <SelectGroup>
+              <SelectLabel>Institutes</SelectLabel>
+              {institutes.map((partner) => (
+                <SelectItem
+                  key={partner.referralCode}
+                  value={partner.referralCode}
+                >
+                  {partner.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          ) : null}
         </SelectContent>
       </Select>
       {error && (
@@ -241,7 +265,7 @@ export function IglStep({
   onChange: (field: keyof IglDetails, value: string) => void;
   game: GameChoice | "";
   onGameChange: (value: GameChoice) => void;
-  partners?: { label: string; referralCode: string }[];
+  partners?: ReferralPartner[];
   referralCode?: string;
   onReferralChange?: (value: string) => void;
 }) {
@@ -299,7 +323,7 @@ export function IndividualStep({
   onChange: (field: keyof IndividualDetails, value: string) => void;
   game: GameChoice | "";
   onGameChange: (value: GameChoice) => void;
-  partners?: { label: string; referralCode: string }[];
+  partners?: ReferralPartner[];
   referralCode?: string;
   onReferralChange?: (value: string) => void;
 }) {

@@ -1,6 +1,5 @@
 import "server-only";
 
-import { instituteTypeLabel } from "@/lib/institute-type";
 import { prisma } from "@/services/prisma";
 import type {
   InstituteRow,
@@ -146,13 +145,13 @@ export async function listReferralPartners(): Promise<ReferralPartner[]> {
     ...zones.map((zone) => ({
       kind: "zone" as const,
       name: zone.zoneName,
-      label: `${zone.zoneName} · Gaming zone`,
+      label: zone.zoneName,
       referralCode: zone.referralCode,
     })),
     ...institutes.map((institute) => ({
       kind: "institute" as const,
       name: institute.name,
-      label: `${institute.name} · ${instituteTypeLabel(institute.type)}`,
+      label: institute.name,
       referralCode: institute.referralCode,
     })),
   ];

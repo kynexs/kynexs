@@ -1,6 +1,7 @@
 "use client";
 
 import { useCountdown } from "@/hooks/useCountdown";
+import { siteConfig } from "@/lib/config";
 import { formatLaunch } from "@/lib/countdown";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,10 @@ export default function Countdown({
   className?: string;
 }) {
   const time = useCountdown(target);
-  const label = formatLaunch(target);
+  const label =
+    target === siteConfig.launchDate
+      ? siteConfig.matchDayLabel
+      : formatLaunch(target);
 
   if (time?.done) {
     return (
