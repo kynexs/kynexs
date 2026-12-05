@@ -17,6 +17,7 @@ import {
   getSession,
 } from "@/services/auth/session";
 import { prisma } from "@/services/prisma";
+import { assertRecaptcha } from "@/services/recaptcha";
 import { sendEmails } from "@/services/resend";
 import { deleteObject, s3, storageBucket } from "@/services/s3";
 import type {
@@ -179,6 +180,7 @@ export async function registerSquad(input: RegistrationInput): Promise<void> {
 
   const ip = await clientIp();
   await assertRateLimit("registration", ip);
+  await assertRecaptcha(input.recaptchaToken);
 
   log("1/6 validate input");
   const result = validateRegistration(input);
@@ -243,6 +245,7 @@ export async function registerIndividual(
 
   const ip = await clientIp();
   await assertRateLimit("registration", ip);
+  await assertRecaptcha(input.recaptchaToken);
 
   log("1/5 validate input");
   const result = validateIndividualRegistration(input);

@@ -131,6 +131,8 @@ export default function Onboarding({
   const [showErrors, setShowErrors] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [recaptchaResetKey, setRecaptchaResetKey] = useState(0);
   const p1Edited = useRef(false);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -155,6 +157,13 @@ export default function Onboarding({
       : {}),
   };
 
+  const rulesErrors: FormErrors = {
+    ...(allAccepted ? {} : { agreements: "Accept every rule to continue." }),
+    ...(recaptchaToken
+      ? {}
+      : { recaptcha: "Confirm you're not a robot." }),
+  };
+
   const errorsByStep: Record<number, FormErrors> = isIndividual
     ? {
         0: {
@@ -162,14 +171,14 @@ export default function Onboarding({
           ...detailsErrors,
         },
         1: slipError ? { slip: slipError } : {},
-        2: allAccepted ? {} : { agreements: "Accept every rule to continue." },
+        2: rulesErrors,
         3: {},
       }
     : {
         0: { ...validateIgl(igl), ...detailsErrors },
         1: validateTeam(team),
         2: slipError ? { slip: slipError } : {},
-        3: allAccepted ? {} : { agreements: "Accept every rule to continue." },
+        3: rulesErrors,
         4: {},
       };
 
@@ -194,6 +203,8 @@ export default function Onboarding({
     setShowErrors(false);
     setStatus("idle");
     setServerError("");
+    setRecaptchaToken("");
+    setRecaptchaResetKey((key) => key + 1);
     p1Edited.current = false;
   };
 
@@ -220,6 +231,11 @@ export default function Onboarding({
       setStatus("error");
       return;
     }
+    if (!recaptchaToken) {
+      setShowErrors(true);
+      setStatus("idle");
+      return;
+    }
     try {
       if (isIndividual) {
         await registerIndividual({
@@ -228,6 +244,7 @@ export default function Onboarding({
           receiptKey: receipt.key,
           game,
           referralCode: referral,
+          recaptchaToken,
         });
       } else {
         await registerSquad({
@@ -237,6 +254,7 @@ export default function Onboarding({
           receiptKey: receipt.key,
           game,
           referralCode: referral,
+          recaptchaToken,
         });
       }
       setStatus("idle");
@@ -246,6 +264,8 @@ export default function Onboarding({
         err instanceof Error ? err.message : "Something went wrong. Try again.",
       );
       setStatus("error");
+      setRecaptchaToken("");
+      setRecaptchaResetKey((key) => key + 1);
     }
   };
 
@@ -410,6 +430,9 @@ export default function Onboarding({
                             ),
                           )
                         }
+                        onRecaptchaChange={setRecaptchaToken}
+                        recaptchaResetKey={recaptchaResetKey}
+                        recaptchaError={visible.recaptcha}
                       />
                     )}
                     {step === last && (
@@ -473,6 +496,9 @@ export default function Onboarding({
                             ),
                           )
                         }
+                        onRecaptchaChange={setRecaptchaToken}
+                        recaptchaResetKey={recaptchaResetKey}
+                        recaptchaError={visible.recaptcha}
                       />
                     )}
                     {step === last && (
@@ -536,7 +562,8 @@ export default function Onboarding({
                     onClick={next}
                     disabled={
                       busy ||
-                      (step === rulesStep && !allAccepted) ||
+                      (step === rulesStep &&
+                        (!allAccepted || !recaptchaToken)) ||
                       (step === paymentStep &&
                         receipt.status === "uploading")
                     }

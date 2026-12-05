@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Icon from "@/components/common/icon";
+import { RecaptchaCheckbox } from "@/components/common/recaptcha-checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -658,11 +659,18 @@ export function AgreementsStep({
   error,
   onToggle,
   rules,
+  onRecaptchaChange,
+  recaptchaResetKey,
+  recaptchaError,
 }: {
   accepted: boolean[];
   error?: string;
   onToggle: (index: number) => void;
   rules: readonly string[];
+  onRecaptchaChange: (token: string) => void;
+  /** Remount key after failed submit so the checkbox resets. */
+  recaptchaResetKey: number;
+  recaptchaError?: string;
 }) {
   return (
     <div className="space-y-3">
@@ -686,6 +694,16 @@ export function AgreementsStep({
           {error}
         </p>
       )}
+      <div className="border border-white/10 bg-surface-200/60 p-3">
+        <p className="mb-3 font-heading text-[11px] font-semibold tracking-[0.2em] text-text-muted uppercase">
+          Verify
+        </p>
+        <RecaptchaCheckbox
+          key={recaptchaResetKey}
+          onChange={onRecaptchaChange}
+          error={recaptchaError}
+        />
+      </div>
     </div>
   );
 }

@@ -40,6 +40,7 @@ export type RegistrationInput = TeamDetails & {
   receiptKey: string;
   game: GameChoice;
   referralCode?: string;
+  recaptchaToken: string;
 };
 
 export type IndividualInput = {
@@ -48,6 +49,7 @@ export type IndividualInput = {
   receiptKey: string;
   game: GameChoice;
   referralCode?: string;
+  recaptchaToken: string;
 };
 
 /** Flat map keyed by path, e.g. "igl.email", "teamName", "players.2.pubgName". */
